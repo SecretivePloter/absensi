@@ -1,6 +1,12 @@
 // Only the supplied AUTOMATE master is accepted. Scores are mapped by heading,
 // then returned in the renderer's Bunpou, Dokkai, Kaiwa, Absensi, total order.
 export const normalizeName = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID')
+export function scoreLabelForStudent(studentClass, classType) {
+  const className = normalizeName(studentClass)
+  if (className.startsWith('bimbel') || className.startsWith('tg')) return 'mendengarkan'
+  if (className.startsWith('gst')) return 'kehadiran'
+  return classType === 'Bimbel' || classType === 'TG' ? 'mendengarkan' : 'kehadiran'
+}
 export const romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 export function parseCertificateNumber(value) {
   const number = String(value || '').trim()

@@ -1,7 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import XLSX from 'xlsx-js-style'
-import { parseCertificateWorkbook, matchPhotos, certificateNumber, predicateFor, parseCertificateNumber } from '../src/features/sertifikat/batch-data.js'
+import { parseCertificateWorkbook, matchPhotos, certificateNumber, predicateFor, parseCertificateNumber, scoreLabelForStudent } from '../src/features/sertifikat/batch-data.js'
+
+test('nilai keempat mengikuti kelas peserta dan bisa disesuaikan', () => {
+  assert.equal(scoreLabelForStudent('GST26', 'CLT'), 'kehadiran')
+  assert.equal(scoreLabelForStudent('Bimbel N5', 'CLT'), 'mendengarkan')
+  assert.equal(scoreLabelForStudent('TG26', 'CLT'), 'mendengarkan')
+  assert.equal(scoreLabelForStudent('', 'TG'), 'mendengarkan')
+})
 
 function fixture() {
   const sheet = XLSX.utils.aoa_to_sheet([

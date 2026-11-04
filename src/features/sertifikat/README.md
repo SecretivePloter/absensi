@@ -55,6 +55,12 @@ Hasil valid menampilkan nomor, nama, kelas dan tanggal terbit. Nilai, TTL, foto,
 dan seluruh daftar peserta tidak tersedia melalui pencarian publik.
 Batch pending tidak dianggap terbit. Nomor tidak ditemukan berbeda dari gangguan koneksi.
 Dokumen lama dan PDF dari Generator Tunggal lokal tidak otomatis masuk registri.
+Sheet `Nomor Sertifikat` pada `Nomor Sertifikast.xlsx` telah disinkronkan sebagai
+ledger historis privat: 433 baris, nomor maksimum 1073, nomor berikutnya 1074.
+Ledger tidak menggantikan 16 penerbitan portal maupun menjadikan PDF lama valid
+secara otomatis. Nomor urut historis 890, 1054, 1055 ganda, dan 16 pasangan
+nama/nomor pada rentang 1056–1071 berbeda dari data terbit portal. Periksa
+kedua sumber sebelum koreksi identitas atau penerbitan ulang.
 Untuk satu peserta yang perlu validasi, gunakan Generator Massal dan pilih satu orang.
 Validasi nomor bukan pemeriksaan keaslian byte PDF; cocokkan identitas dokumennya.
 
@@ -66,6 +72,12 @@ Validasi nomor bukan pemeriksaan keaslian byte PDF; cocokkan identitas dokumenny
 - Runtime `public/sertifikat/index.html` dan `certificate-core.js` adalah engine
   bersama dengan generator tunggal; template SVG dan kalibrasi tetap digunakan.
 - Worker menerima `scoreSource: 'excel'` untuk mempertahankan Summary.
+- Label nilai keempat otomatis mengikuti kelas peserta Excel: GST memakai
+  Kehadiran, Bimbel/TG memakai Mendengarkan (聴解). Admin dapat menyesuaikan
+  per peserta sebelum generate. Nilai dan Summary tetap seperti sebelumnya.
+- Tanggal kelulusan depan dan tanda tangan belakang sama dengan tanggal nomor
+  sertifikat; tanggal tanda tangan depan H+1. Teks penanda tangan belakang
+  dirapatkan menjadi `Edukasi LPBJ Ichikara`.
 - `/sertifikat/mass.html` mengarah ke portal admin; implementasi massal standalone
   lama tidak lagi dipakai di repo ini.
 - Supabase project absensi: `pfvlxlfykdabrwijqqxa`. Schema `certificate_private`

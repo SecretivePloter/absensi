@@ -1,11 +1,19 @@
 import { ExternalLink, RefreshCcw } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/button'
+import { certificateRPC } from './certificate-service'
 
 const GENERATOR_URL = '/sertifikat/index.html'
 
 export default function SertifikatGeneratorEmbed() {
   const [frameKey, setFrameKey] = useState(0)
+  const [nextNumber, setNextNumber] = useState(null)
+
+  useEffect(() => {
+    certificateRPC('certificate_batch', { p_action: 'next' })
+      .then(data => setNextNumber(data.next_number))
+      .catch(() => setNextNumber(null))
+  }, [])
 
   return (
     <section className="space-y-3" aria-labelledby="generator-title">
@@ -15,6 +23,7 @@ export default function SertifikatGeneratorEmbed() {
           <p className="text-sm text-muted-foreground">
             Buat preview dua halaman, pasang foto peserta, lalu unduh PDF langsung dari browser.
           </p>
+          {nextNumber !== null && <p className="text-sm">Nomor tertinggi terdata: <strong>{nextNumber - 1}</strong>. Nomor berikutnya: <strong>{nextNumber}</strong>.</p>}
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setFrameKey((value) => value + 1)}>

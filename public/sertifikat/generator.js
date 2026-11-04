@@ -32,19 +32,27 @@ function isoDate(value) {
   if (m && month >= 0) return `${m[3]}-${String(month + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   throw new Error('Tanggal harus YYYY-MM-DD atau tanggal Indonesia, misalnya 25 Juni 2026.');
 }
+function nextDate(value) {
+  const iso = isoDate(value);
+  if (!iso) return '';
+  const [year, month, day] = iso.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+}
 function fileNameFor(data) {
   const safe = s => String(s || '').replace(/[^\w\s-]/g, '_').trim();
   return `Sertifikat_${safe(data.nama) || 'Peserta'}${data.nomor ? '_' + safe(data.nomor) : ''}.pdf`;
 }
 function formData() {
   const d = {};
-  for (const k of ['nama', 'nomor', 'lahir', 'level', 'predikat', 'lama', 'lulus', 'selesai', 'terbit', 'n1', 'n2', 'n3', 'n4', 'n5']) d[k] = $('f-' + k).value.trim();
+  for (const k of ['nama', 'nomor', 'lahir', 'level', 'predikat', 'lama', 'lulus', 'terbit', 'n1', 'n2', 'n3', 'n4', 'n5', 'scoreLabel']) d[k] = $('f-' + k).value.trim();
   if (!d.nama) throw new Error('Nama peserta wajib diisi.');
   // Template: four category scores /25 and a total /100.
   for (const k of ['n1', 'n2', 'n3', 'n4', 'n5']) {
     const max = k === 'n5' ? 100 : 25;
     if (d[k] && (!Number.isFinite(Number(d[k])) || Number(d[k]) < 0 || Number(d[k]) > max)) throw new Error(`Nilai ${k.slice(1)} harus 0 sampai ${max}.`);
   }
+  if (!['kehadiran', 'mendengarkan'].includes(d.scoreLabel)) throw new Error('Pilih jenis nilai keempat.');
   d.n5 = ['n1', 'n2', 'n3', 'n4'].every(k => d[k] !== '') ? String(['n1', 'n2', 'n3', 'n4'].reduce((sum, k) => sum + Number(d[k]), 0)) : '';
   return d;
 }
@@ -54,11 +62,13 @@ async function renderCertificate(d, photo, adjustments) {
     'NAMA PESERTA': d.nama, 'Nomor Sertifikat 1': 'No.DK.01.03/278/IX/2024', 'Nomor Sertifikat 2': d.nomor,
     'Tempat dan Tanggal Lahir Peserta': d.lahir, 'Level Bahasa Jepang': d.level, predikat: d.predikat,
     'lama Waktu Belajar': d.lama, 'lulus/ tidak lulus': d.lulus,
-    'Tanggal Selesai Kursus': fmtDate(d.selesai), 'Tanggal terbit Sertifikat': `Cikarang, ${fmtDate(d.terbit)}`,
+    'Tanggal Selesai Kursus': fmtDate(d.terbit), 'Tanggal terbit Sertifikat': `Cikarang, ${fmtDate(nextDate(d.terbit))}`,
   }, photo);
   const back = await Core.prepare('back', {
     NAMA: d.nama, 'Tanggal terbit sertifikat': `Cikarang, ${fmtDate(d.terbit)}`, 'lulus/tidak': d.lulus,
     nilai1: d.n1, nilai2: d.n2, nilai3: d.n3, nilai4: d.n4, nilai5: d.n5,
+    'Label Jepang Nilai 4': d.scoreLabel === 'mendengarkan' ? '聴解' : '出席率',
+    'Label Indonesia Nilai 4': d.scoreLabel === 'mendengarkan' ? 'Mendengarkan' : 'Kehadiran',
   });
   // Fixed-size offscreen stage is measurable even inside the gallery worker.
   const stage = document.createElement('div');
@@ -150,7 +160,7 @@ $('f-n5').readOnly = true;
 [1, 2, 3, 4].forEach(i => { const el = $('f-n' + i); el.type = 'number'; el.min = 0; el.max = 25; el.step = 'any'; el.addEventListener('input', updateTotal); });
 window.addEventListener('storage', e => { if (e.key === 'ich_adj') invalidate(); });
 function fillTestData() {
-  const d = { nama: 'Kresna Wirawan', nomor: 'ICH-2026-001', lahir: 'Jakarta, 4 Juni 2000', level: 'N5 (Dasar)', predikat: 'Amat Baik', lama: '120', lulus: 'LULUS', selesai: '2026-06-20', terbit: '2026-06-25', n1: '22', n2: '20', n3: '23', n4: '24', n5: '89' };
+  const d = { nama: 'Kresna Wirawan', nomor: 'ICH-2026-001', lahir: 'Jakarta, 4 Juni 2000', level: 'N5 (Dasar)', predikat: 'Amat Baik', lama: '120', lulus: 'LULUS', terbit: '2026-06-25', n1: '22', n2: '20', n3: '23', n4: '24', n5: '89' };
   Object.entries(d).forEach(([k, v]) => $('f-' + k).value = v); invalidate();
 }
 let workerQueue = Promise.resolve();
@@ -166,7 +176,8 @@ window.addEventListener('message', event => {
   workerQueue = workerQueue.then(async () => {
     try {
       const p = message.payload || {};
-      const d = { nama: p.nama_peserta || p.nama || '', nomor: p.nomor || '', lahir: p.ttl || '', level: p.level || '', lama: p.lama || '', lulus: p.lulus || '', predikat: p.predikat || '', selesai: fmtDate(isoDate(p.tgl_selesai)), terbit: fmtDate(isoDate(p.tgl_terbit)) };
+      const d = { nama: p.nama_peserta || p.nama || '', nomor: p.nomor || '', lahir: p.ttl || '', level: p.level || '', lama: p.lama || '', lulus: p.lulus || '', predikat: p.predikat || '', terbit: fmtDate(isoDate(p.tgl_terbit)), scoreLabel: p.scoreLabel || 'kehadiran' };
+      if (!['kehadiran', 'mendengarkan'].includes(d.scoreLabel)) throw new Error('Jenis nilai keempat tidak valid.');
       if (!d.nama.trim()) throw new Error('Nama peserta wajib diisi.');
       for (let i = 1; i <= 5; i++) d['n' + i] = p['n' + i] ?? '';
       const values = [d.n1, d.n2, d.n3, d.n4];

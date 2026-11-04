@@ -1710,8 +1710,7 @@ viewBox="0 0 11692.91 8267.72"
    </g>
   </g>
   <text transform="translate(340,0)" x="8535.42" y="6141.72"  class="fil3 fnt4">{{ Tanggal terbit sertifikat }}</text>
-  <text x="8708.01" y="6350.38"  class="fil3 fnt4">Edukasi</text>
-  <text transform="translate(220,0)" x="9214.85" y="6350.38"  class="fil6 fnt4"> LPBJ Ichikara</text>
+  <text x="8708.01" y="6350.38" class="fil3 fnt4">Edukasi LPBJ Ichikara</text>
   <text x="8893.63" y="7355.44"  class="fil3 fnt5">Lady Dian Islamy S.Li</text>
   <g id="_3027665851904">
    <g>
@@ -1871,12 +1870,12 @@ viewBox="0 0 11692.91 8267.72"
    <text x="6419.16" y="4900.93"  class="fil8 fnt22">{{ nilai4 }}</text>
    <g>
     <g transform="matrix(1.00754 0 0 0.99997 437.643 -210.62)">
-     <text x="5846.46" y="4133.86"  class="fil8 fnt23">出席率</text>
+     <text adj-id="t:出席率" x="5945" y="4133.86" text-anchor="middle" class="fil8 fnt23">{{ Label Jepang Nilai 4 }}</text>
     </g>
     <path class="fil11" d="M6613.36 4209.83l46.85 0 0 -46.85 12.53 0 0 17.9 66.69 0 0 10.74 -66.69 0 0 18.2 52.81 0 0 56.99 -12.22 0 0 -6.26 -87.74 0 0 6.26 -12.22 0 0 -56.99zm99.96 10.75l-87.74 0 0 29.23 87.74 0 0 -29.23zm8.05 49.68c7.94,12.04 14.31,22.87 19.09,32.52l-11.33 6.13c-4.99,-10.16 -11,-21.23 -18.05,-33.28l10.29 -5.37zm-96.83 7c-7.56,13.65 -14.21,24.32 -19.99,32.08l-10.29 -7.31c6.47,-8.56 13.06,-18.79 19.83,-30.73l10.44 5.96zm24.93 -6.54c4.56,10.03 8.56,20.63 11.92,31.78l-12.07 4.17c-3.08,-10.85 -6.62,-21.54 -10.59,-32.08l10.74 -3.87zm35.65 -1.04c4.79,9.83 9.11,20.14 12.98,30.89l-11.79 4.61c-2.78,-8.94 -6.82,-19.4 -12.09,-31.32l10.9 -4.18z"/>
     <text x="6355.71" y="4310.87"  class="fil8 fnt24">25</text>
     <g transform="matrix(0.982721 0 0 1 837.291 -26.7941)">
-     <text x="5466.53" y="4133.86"  class="fil3 fnt25">Kehadiran</text>
+     <text adj-id="t:Kehadiran" x="5630" y="4133.86" text-anchor="middle" class="fil3 fnt25">{{ Label Indonesia Nilai 4 }}</text>
     </g>
    </g>
   </g>
