@@ -10,6 +10,7 @@ const initialSettings = { classType: 'CLT', issueDate: '2026-10-20', level: 'N5 
 
 export default function CertificateBatch() {
   const [rows, setRows] = useState([])
+  const [batchScoreLabel, setBatchScoreLabel] = useState('auto')
   const [settings, setSettings] = useState(initialSettings)
   const [source, setSource] = useState('')
   const [busy, setBusy] = useState(false)
@@ -44,10 +45,19 @@ export default function CertificateBatch() {
       const XLSX = await import('xlsx-js-style')
       const book = XLSX.read(await books[0].arrayBuffer(), { type: 'array', cellNF: true, cellText: true })
       const imported = parseCertificateWorkbook(XLSX, book)
-      setRows(matchPhotos(imported.rows, files).map(row => ({ ...row, scoreLabel: scoreLabelForStudent(row.studentClass, row.classType) }))); setSource(`${books[0].name} · ${imported.sheetName}`)
+      setRows(matchPhotos(imported.rows, files).map(row => ({ ...row, scoreLabel: batchScoreLabel === 'auto' ? scoreLabelForStudent(row.studentClass, row.classType) : batchScoreLabel }))); setSource(`${books[0].name} · ${imported.sheetName}`)
       setStatus(`${imported.rows.length} peserta ditemukan. Nama, tempat/tanggal lahir, dan nilai diambil dari AUTOMATE. Periksa data dan foto sebelum generate.`)
     } catch (e) { setError(e.message); setStatus('Impor belum berhasil.') }
     finally { setBusy(false) }
+  }
+
+  function changeBatchScoreLabel(value) {
+    setBatchScoreLabel(value)
+    setRows(previous => previous.map(row => ({
+      ...row,
+      scoreLabel: value === 'auto' ? scoreLabelForStudent(row.studentClass, row.classType) : value,
+    })))
+    setDownload(null)
   }
 
   function editRow(index, update) {
@@ -129,6 +139,13 @@ export default function CertificateBatch() {
       <p className="text-xs text-muted-foreground break-words">{source || 'Satu master .xlsx dengan sheet AUTOMATE dan foto JPG/PNG/WebP. Sheet lain diabaikan. Nama foto tidak membedakan kapital atau spasi berulang. Subfolder boleh digunakan.'}</p>
       {!!rows.length && <p className="text-sm text-green-700">Folder berhasil dibaca: {rows.length} peserta.</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="text-sm">Judul nilai keempat untuk batch
+          <select className={inputClass} value={batchScoreLabel} onChange={e => changeBatchScoreLabel(e.target.value)}>
+            <option value="auto">Otomatis sesuai kelas</option>
+            <option value="kehadiran">Kehadiran (GST)</option>
+            <option value="mendengarkan">Choukai / Mendengarkan (Private/CLT)</option>
+          </select>
+        </label>
         <p className="text-sm">Tanggal kelulusan mengikuti tanggal pada nomor sertifikat Excel. Tanggal tanda tangan depan otomatis H+1.</p>
         <label className="text-sm">Level<input aria-label="Level" className={inputClass} value={settings.level} onChange={e => setSettings({ ...settings, level: e.target.value })} /></label>
         <label className="text-sm">Lama belajar (jam)<input aria-label="Lama belajar" className={inputClass} type="number" min="1" value={settings.duration} onChange={e => setSettings({ ...settings, duration: e.target.value })} /></label>

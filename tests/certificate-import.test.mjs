@@ -79,3 +79,12 @@ test('uses exact Excel number and derives class/date; rejects invalid and duplic
   const b = fixture(); b.Sheets.AUTOMATE.I6.v = 'NO.S.1056.TG.21.X.2026'
   assert.throws(() => parseCertificateWorkbook(XLSX,b), /ganda/)
 })
+
+test('fourth score and Summary stay identical across attendance and listening headings', () => {
+  const original = parseCertificateWorkbook(XLSX, fixture()).rows[0].scores
+  for (const heading of ['Kehadiran', 'Choukai', 'Mendengarkan', '聴解']) {
+    const book = fixture()
+    book.Sheets.AUTOMATE.G4.v = heading
+    assert.deepEqual(parseCertificateWorkbook(XLSX, book).rows[0].scores, original)
+  }
+})

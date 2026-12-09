@@ -42,9 +42,9 @@ export function parseCertificateWorkbook(XLSX, workbook) {
   const titleMerge = (sheet['!merges'] || []).find(m => m.s.r === title.r && m.s.c === title.c)
   const r = (titleMerge?.e.r ?? title.r) + 1
   const start = range.s.c, end = titleMerge?.e.c ?? range.e.c
-  const findColumn = (row, heading) => {
+  const findColumn = (row, heading, aliases = [heading]) => {
     const matches = []
-    for (let col = start; col <= end; col++) if (normalizeName(cell(row, col)?.v) === heading) matches.push(col)
+    for (let col = start; col <= end; col++) if (aliases.includes(normalizeName(cell(row, col)?.v))) matches.push(col)
     if (matches.length !== 1) throw new Error(`Kolom ${heading} harus ada tepat satu di tabel AUTOMATE.`)
     return matches[0]
   }
@@ -52,7 +52,9 @@ export function parseCertificateWorkbook(XLSX, workbook) {
   const classColumn = findColumn(r, 'kelas'), nameColumn = findColumn(r, 'nama'), ttlColumn = findColumn(r, 'tempat')
   const scoreStart = findColumn(r, 'nilai sertifikat')
   const expected = ['bunpou', 'dokkai', 'kaiwa', 'absensi', 'nilai']
-  const columns = expected.map(heading => findColumn(r + 1, heading))
+  const columns = expected.map(heading => heading === 'absensi'
+    ? findColumn(r + 1, 'nilai keempat (Absensi/Kehadiran/Choukai)', ['absensi', 'kehadiran', 'choukai', 'chōkai', 'mendengarkan', '聴解', '出席率'])
+    : findColumn(r + 1, heading))
   if (columns.some(col => col < scoreStart)) throw new Error('Kolom nilai harus berada di bagian Nilai sertifikat.')
   const rows = [], names = new Set(), sequences = new Set()
   for (let row = r + 2; row <= range.e.r; row++) {
