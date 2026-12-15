@@ -102,7 +102,7 @@ export default function CertificateBatch() {
         const result = await generator.generate({
           nama: row.name, nomor: number, ttl: row.ttl.trim(), level: settings.level,
           lama: settings.duration, predikat: settings.predicate === 'auto' ? predicateFor(row.scores[4].display) : settings.predicate, lulus: settings.result,
-          tgl_selesai: row.issueDate, tgl_terbit: row.issueDate, scoreLabel: row.scoreLabel, scoreSource: 'excel', calibration,
+          tgl_terbit: row.issueDate, scoreLabel: row.scoreLabel, scoreSource: 'excel', calibration,
           ...Object.fromEntries(row.scores.map((score, i) => [`n${i + 1}`, score.display.replace(',', '.')])) ,
         }, row.photoDataUrl)
         const bytes = new Uint8Array(await (await fetch(result.pdfDataUrl)).arrayBuffer())
@@ -146,7 +146,7 @@ export default function CertificateBatch() {
             <option value="mendengarkan">Choukai / Mendengarkan (Private/CLT)</option>
           </select>
         </label>
-        <p className="text-sm">Tanggal kelulusan mengikuti tanggal pada nomor sertifikat Excel. Tanggal tanda tangan depan otomatis H+1.</p>
+        <p className="text-sm">Tanggal nomor sertifikat sama dengan tanggal tanda tangan Arief. Tanggal kelulusan dan tanda tangan halaman kedua otomatis H−1.</p>
         <label className="text-sm">Level<input aria-label="Level" className={inputClass} value={settings.level} onChange={e => setSettings({ ...settings, level: e.target.value })} /></label>
         <label className="text-sm">Lama belajar (jam)<input aria-label="Lama belajar" className={inputClass} type="number" min="1" value={settings.duration} onChange={e => setSettings({ ...settings, duration: e.target.value })} /></label>
         <label className="text-sm">Predikat<select aria-label="Predikat" className={inputClass} value={settings.predicate} onChange={e => setSettings({ ...settings, predicate: e.target.value })}><option value="auto">Sesuai Summary Excel</option>{['Cukup', 'Baik', 'Amat Baik', 'Amat Sangat Baik', 'Sempurna'].map(v => <option key={v}>{v}</option>)}</select></label>

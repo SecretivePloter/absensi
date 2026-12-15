@@ -32,11 +32,11 @@ function isoDate(value) {
   if (m && month >= 0) return `${m[3]}-${String(month + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
   throw new Error('Tanggal harus YYYY-MM-DD atau tanggal Indonesia, misalnya 25 Juni 2026.');
 }
-function nextDate(value) {
+function shiftDate(value, days) {
   const iso = isoDate(value);
   if (!iso) return '';
   const [year, month, day] = iso.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day + 1));
+  const date = new Date(Date.UTC(year, month - 1, day + days));
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
 }
 function fileNameFor(data) {
@@ -58,14 +58,17 @@ function formData() {
 }
 async function renderCertificate(d, photo, adjustments) {
   if (adjustments) Core.validateAdjustments(adjustments);
+  const batch = d.scoreSource === 'excel';
+  const frontSignatureDate = batch ? d.terbit : shiftDate(d.terbit, 1);
+  const graduationDate = batch ? shiftDate(d.terbit, -1) : d.terbit;
   const front = await Core.prepare('front', {
     'NAMA PESERTA': d.nama, 'Nomor Sertifikat 1': 'No.DK.01.03/278/IX/2024', 'Nomor Sertifikat 2': d.nomor,
     'Tempat dan Tanggal Lahir Peserta': d.lahir, 'Level Bahasa Jepang': d.level, predikat: d.predikat,
     'lama Waktu Belajar': d.lama, 'lulus/ tidak lulus': d.lulus,
-    'Tanggal Selesai Kursus': fmtDate(d.terbit), 'Tanggal terbit Sertifikat': `Cikarang, ${fmtDate(nextDate(d.terbit))}`,
+    'Tanggal Selesai Kursus': fmtDate(graduationDate), 'Tanggal terbit Sertifikat': `Cikarang, ${fmtDate(frontSignatureDate)}`,
   }, photo);
   const back = await Core.prepare('back', {
-    NAMA: d.nama, 'Tanggal terbit sertifikat': `Cikarang, ${fmtDate(d.terbit)}`, 'lulus/tidak': d.lulus,
+    NAMA: d.nama, 'Tanggal terbit sertifikat': `Cikarang, ${fmtDate(graduationDate)}`, 'lulus/tidak': d.lulus,
     nilai1: d.n1, nilai2: d.n2, nilai3: d.n3, nilai4: d.n4, nilai5: d.n5,
     'Label Jepang Nilai 4': d.scoreLabel === 'mendengarkan' ? '聴解' : '出席率',
     'Label Indonesia Nilai 4': d.scoreLabel === 'mendengarkan' ? 'Mendengarkan' : 'Kehadiran',
@@ -176,7 +179,7 @@ window.addEventListener('message', event => {
   workerQueue = workerQueue.then(async () => {
     try {
       const p = message.payload || {};
-      const d = { nama: p.nama_peserta || p.nama || '', nomor: p.nomor || '', lahir: p.ttl || '', level: p.level || '', lama: p.lama || '', lulus: p.lulus || '', predikat: p.predikat || '', terbit: fmtDate(isoDate(p.tgl_terbit)), scoreLabel: p.scoreLabel || 'kehadiran' };
+      const d = { nama: p.nama_peserta || p.nama || '', nomor: p.nomor || '', lahir: p.ttl || '', level: p.level || '', lama: p.lama || '', lulus: p.lulus || '', predikat: p.predikat || '', terbit: isoDate(p.tgl_terbit), scoreSource: p.scoreSource, scoreLabel: p.scoreLabel || 'kehadiran' };
       if (!['kehadiran', 'mendengarkan'].includes(d.scoreLabel)) throw new Error('Jenis nilai keempat tidak valid.');
       if (!d.nama.trim()) throw new Error('Nama peserta wajib diisi.');
       for (let i = 1; i <= 5; i++) d['n' + i] = p['n' + i] ?? '';

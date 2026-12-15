@@ -75,8 +75,8 @@ Validasi nomor bukan pemeriksaan keaslian byte PDF; cocokkan identitas dokumenny
 - Label nilai keempat otomatis mengikuti kelas peserta Excel: GST memakai
   Kehadiran, Bimbel/TG memakai Mendengarkan (聴解). Admin dapat menyesuaikan
   per peserta sebelum generate. Nilai dan Summary tetap seperti sebelumnya.
-- Tanggal kelulusan depan dan tanda tangan belakang sama dengan tanggal nomor
-  sertifikat; tanggal tanda tangan depan H+1. Teks penanda tangan belakang
+- Untuk generator massal, tanggal tanda tangan Arief sama dengan tanggal nomor
+  sertifikat. Tanggal kelulusan dan tanda tangan halaman kedua otomatis H−1. Teks penanda tangan belakang
   dirapatkan menjadi `Edukasi LPBJ Ichikara`.
 - `/sertifikat/mass.html` mengarah ke portal admin; implementasi massal standalone
   lama tidak lagi dipakai di repo ini.
